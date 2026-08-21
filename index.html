@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный прайс ведущего</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f5f3f0;
+            padding: 20px;
+            color: #2d2d2d;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px 25px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #f0edea;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #444;
+        }
+        .tab-btn.active {
+            background: #1a1a1a;
+            color: white;
+        }
+        .tab-btn:hover {
+            background: #d9d4ce;
+        }
+        .tab-content {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0.4; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .package-card {
+            background: #faf8f6;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .package-card:hover {
+            border-color: #ccc;
+        }
+        .package-card.selected {
+            border-color: #1a1a1a;
+            background: #f3f0ec;
+        }
+        .package-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+        .package-card .price {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .package-card ul {
+            margin-top: 8px;
+            padding-left: 20px;
+            color: #444;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .package-card ul li {
+            list-style-type: "✓ ";
+            padding-left: 6px;
+        }
+
+        .service-group {
+            margin: 18px 0 12px;
+        }
+        .service-group h4 {
+            font-weight: 500;
+            font-size: 18px;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .service-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .service-item .price-tag {
+            font-weight: 500;
+            color: #1a1a1a;
+            min-width: 70px;
+            text-align: right;
+        }
+        .service-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1a1a1a;
+            cursor: pointer;
+        }
+
+        .total-row {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 2px solid #e0dbd6;
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-top: 24px;
+        }
+        .form-group label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 15px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d0cbc6;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #fcfaf8;
+            transition: 0.15s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: white;
+        }
+        .form-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .form-row .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-send {
+            margin-top: 28px;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 18px 28px;
+            border-radius: 60px;
+            font-size: 20px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-send:hover {
+            background: #1ebe5c;
+            transform: scale(1.01);
+        }
+        .btn-send:active {
+            transform: scale(0.97);
+        }
+
+        .note {
+            margin-top: 16px;
+            font-size: 14px;
+            color: #777;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 18px 14px; }
+            .package-card h3 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎤 Прайс ведущего</h1>
+    <div class="subtitle">Выберите пакет или соберите свой набор услуг и аппаратуры</div>
+
+    <!-- Вкладки -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="packages">📦 Пакеты</button>
+        <button class="tab-btn" data-tab="custom">🧩 Собери сам</button>
+    </div>
+
+    <!-- Пакеты -->
+    <div id="packages" class="tab-content active">
+        <div class="package-card" data-package="standard" data-price="25000">
+            <h3>Стандарт <span class="price">25 000 ₽</span></h3>
+            <ul>
+                <li>Ведение до 4 часов</li>
+                <li>Базовый свет (4 прибора)</li>
+                <li>Музыкальная система (2 колонки + микшер)</li>
+                <li>Микрофон радиосистема</li>
+            </ul>
+        </div>
+        <div class="package-card" data-package="premium" data-price="45000">
+            <h3>Премиум <span class="price">45 000 ₽</span></h3>
+            <ul>
+                <li>Ведение до 6 часов</li>
+                <li>Светодиодное оборудование (8 приборов + управление)</li>
+                <li>Музыкальная система (4 колонки + сабвуфер)</li>
+                <li>2 радиомикрофона</li>
+                <li>Телевизор 55" для презентаций</li>
+                <li>Дым-машина</li>
+            </ul>
+        </div>
+        <div class="package-card" data-package="vip" data-price="65000">
+            <h3>VIP <span class="price">65 000 ₽</span></h3>
+            <ul>
+                <li>Ведение до 8 часов</li>
+                <li>Полный световой шоу-пакет (движущиеся головы, заливка)</li>
+                <li>Звук премиум-класса (линейный массив)</li>
+                <li>4 радиомикрофона + гарнитуры</li>
+                <li>2 телевизора 65" + видеомикшер</li>
+                <li>Дым-машина + конфетти-пушка</li>
+                <li>Интерактив с гостями (квизы, игры)</li>
+            </ul>
+        </div>
+        <div class="total-row">
+            <span>Итого:</span>
+            <span id="package-total">0 ₽</span>
+        </div>
+    </div>
+
+    <!-- Собери сам -->
+    <div id="custom" class="tab-content">
+        <div class="service-group">
+            <h4>🎯 Услуги ведущего</h4>
+            <div class="service-item"><label>Ведение (до 4 ч)</label><span class="price-tag">15 000 ₽</span><input type="checkbox" data-price="15000" class="service-check"></div>
+            <div class="service-item"><label>Ведение (до 6 ч)</label><span class="price-tag">22 000 ₽</span><input type="checkbox" data-price="22000" class="service-check"></div>
+            <div class="service-item"><label>Ведение (до 8 ч)</label><span class="price-tag">30 000 ₽</span><input type="checkbox" data-price="30000" class="service-check"></div>
+            <div class="service-item"><label>Интерактив с гостями (игры, конкурсы)</label><span class="price-tag">5 000 ₽</span><input type="checkbox" data-price="5000" class="service-check"></div>
+        </div>
+        <div class="service-group">
+            <h4>💡 Свет</h4>
+            <div class="service-item"><label>Базовый свет (4 прибора)</label><span class="price-tag">3 000 ₽</span><input type="checkbox" data-price="3000" class="service-check"></div>
+            <div class="service-item"><label>Расширенный свет (8 приборов + контроллер)</label><span class="price-tag">6 000 ₽</span><input type="checkbox" data-price="6000" class="service-check"></div>
+            <div class="service-item"><label>Движущиеся головы (2 шт)</label><span class="price-tag">8 000 ₽</span><input type="checkbox" data-price="8000" class="service-check"></div>
+        </div>
+        <div class="service-group">
+            <h4>🔊 Звук</h4>
+            <div class="service-item"><label>2 колонки + микшер</label><span class="price-tag">4 000 ₽</span><input type="checkbox" data-price="4000" class="service-check"></div>
+            <div class="service-item"><label>4 колонки + сабвуфер</label><span class="price-tag">8 000 ₽</span><input type="checkbox" data-price="8000" class="service-check"></div>
+            <div class="service-item"><label>Линейный массив (премиум)</label><span class="price-tag">15 000 ₽</span><input type="checkbox" data-price="15000" class="service-check"></div>
+        </div>
+        <div class="service-group">
+            <h4>📺 Видео / Дым</h4>
+            <div class="service-item"><label>Телевизор 55"</label><span class="price-tag">5 000 ₽</span><input type="checkbox" data-price="5000" class="service-check"></div>
+            <div class="service-item"><label>Телевизор 65"</label><span class="price-tag">7 000 ₽</span><input type="checkbox" data-price="7000" class="service-check"></div>
+            <div class="service-item"><label>Видеомикшер / трансляция</label><span class="price-tag">6 000 ₽</span><input type="checkbox" data-price="6000" class="service-check"></div>
+            <div class="service-item"><label>Дым-машина</label><span class="price-tag">3 000 ₽</span><input type="checkbox" data-price="3000" class="service-check"></div>
+            <div class="service-item"><label>Конфетти-пушка</label><span class="price-tag">2 500 ₽</span><input type="checkbox" data-price="2500" class="service-check"></div>
+        </div>
+        <div class="total-row">
+            <span>Итого:</span>
+            <span id="custom-total">0 ₽</span>
+        </div>
+    </div>
+
+    <!-- Детали заказа -->
+    <div class="form-group">
+        <label for="event-type">Формат мероприятия *</label>
+        <select id="event-type">
+            <option value="Свадьба">Свадьба</option>
+            <option value="Корпоратив">Корпоратив</option>
+            <option value="Юбилей">Юбилей</option>
+            <option value="День рождения">День рождения</option>
+            <option value="Выпускной">Выпускной</option>
+            <option value="Другое">Другое</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label for="event-date">Дата *</label>
+            <input type="date" id="event-date">
+        </div>
+        <div class="form-group">
+            <label for="event-time">Время начала *</label>
+            <input type="time" id="event-time">
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label for="client-name">Ваше имя *</label>
+            <input type="text" id="client-name" placeholder="Иван">
+        </div>
+        <div class="form-group">
+            <label for="client-phone">Телефон для связи *</label>
+            <input type="tel" id="client-phone" placeholder="+7 900 123-45-67">
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="comment">Дополнительные пожелания</label>
+        <textarea id="comment" rows="2" placeholder="Например, особенности площадки, список песен..."></textarea>
+    </div>
+
+    <button class="btn-send" id="sendBtn">
+        <span>📲</span> Отправить заявку в WhatsApp
+    </button>
+    <div class="note">После нажатия откроется WhatsApp с готовым сообщением. Номер ведущего: +7 924 400-40-53</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- НАСТРОЙКИ ----------
+        const PHONE_NUMBER = '79244004053';   // Ваш номер в международном формате (без +)
+        // ---------------------------------
+
+        // Элементы
+        const packageCards = document.querySelectorAll('.package-card');
+        const packageTotalSpan = document.getElementById('package-total');
+        const customChecks = document.querySelectorAll('.service-check');
+        const customTotalSpan = document.getElementById('custom-total');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Поля ввода
+        const eventType = document.getElementById('event-type');
+        const eventDate = document.getElementById('event-date');
+        const eventTime = document.getElementById('event-time');
+        const clientName = document.getElementById('client-name');
+        const clientPhone = document.getElementById('client-phone');
+        const comment = document.getElementById('comment');
+
+        // Установка сегодняшней даты по умолчанию
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        eventDate.value = yyyy + '-' + mm + '-' + dd;
+        // Время по умолчанию 18:00
+        eventTime.value = '18:00';
+
+        // ---- Переключение вкладок ----
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                tabContents.forEach(c => c.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+                // Пересчитать сумму при переключении (на случай, если что-то изменилось)
+                updatePackageTotal();
+                updateCustomTotal();
+            });
+        });
+
+        // ---- Пакеты ----
+        let selectedPackagePrice = 0;
+        let selectedPackageName = '';
+
+        packageCards.forEach(card => {
+            card.addEventListener('click', function() {
+                packageCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                const price = parseInt(this.dataset.price, 10);
+                const name = this.dataset.package;
+                selectedPackagePrice = price;
+                selectedPackageName = name;
+                updatePackageTotal();
+            });
+        });
+
+        function updatePackageTotal() {
+            if (selectedPackagePrice > 0) {
+                packageTotalSpan.textContent = selectedPackagePrice.toLocaleString() + ' ₽';
+            } else {
+                packageTotalSpan.textContent = '0 ₽';
+            }
+        }
+
+        // ---- Собери сам ----
+        function updateCustomTotal() {
+            let total = 0;
+            customChecks.forEach(chk => {
+                if (chk.checked) {
+                    total += parseInt(chk.dataset.price, 10);
+                }
+            });
+            customTotalSpan.textContent = total.toLocaleString() + ' ₽';
+        }
+
+        customChecks.forEach(chk => {
+            chk.addEventListener('change', updateCustomTotal);
+        });
+
+        // Инициализация сумм
+        updatePackageTotal();
+        updateCustomTotal();
+
+        // ---- Формирование и отправка ----
+        document.getElementById('sendBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Проверка обязательных полей
+            if (!clientName.value.trim() || !clientPhone.value.trim() || !eventDate.value || !eventTime.value) {
+                alert('Пожалуйста, заполните все обязательные поля (имя, телефон, дата, время).');
+                return;
+            }
+
+            // Определяем, что выбрано: пакет или custom
+            let servicesList = '';
+            let totalPrice = 0;
+            const activeTab = document.querySelector('.tab-content.active');
+            const isPackageTab = activeTab.id === 'packages';
+
+            if (isPackageTab) {
+                if (selectedPackagePrice === 0) {
+                    alert('Пожалуйста, выберите один из пакетов.');
+                    return;
+                }
+                const pkgName = selectedPackageName.charAt(0).toUpperCase() + selectedPackageName.slice(1);
+                servicesList = `Пакет: `;
+                totalPrice = selectedPackagePrice;
+            } else {
+                // Собери сам - собираем список выбранных услуг
+                const selectedItems = [];
+                customChecks.forEach(chk => {
+                    if (chk.checked) {
+                        const label = chk.closest('.service-item').querySelector('label').textContent.trim();
+                        const price = parseInt(chk.dataset.price, 10);
+                        selectedItems.push(` ( ₽)`);
+                    }
+                });
+                if (selectedItems.length === 0) {
+                    alert('Выберите хотя бы одну услугу или позицию аппаратуры.');
+                    return;
+                }
+                servicesList = selectedItems.join('\n• ');
+                // сумма уже посчитана в customTotalSpan, но лучше пересчитать
+                let sum = 0;
+                customChecks.forEach(chk => { if (chk.checked) sum += parseInt(chk.dataset.price, 10); });
+                totalPrice = sum;
+            }
+
+            // Собираем текст сообщения
+            const dateStr = eventDate.value;
+            const timeStr = eventTime.value;
+            const format = eventType.value;
+            const name = clientName.value.trim();
+            const phone = clientPhone.value.trim();
+            const commentText = comment.value.trim();
+
+            let message = `📋 *Заявка на мероприятие*%0A`;
+            message += `👤 Имя: %0A`;
+            message += `📞 Телефон: %0A`;
+            message += `📅 Дата: %0A`;
+            message += `⏰ Время начала: %0A`;
+            message += `🎭 Формат: %0A%0A`;
+            message += `🛒 *Состав:*%0A`;
+            if (isPackageTab) {
+                message += `📦 %0A`;
+            } else {
+                message += `• %0A`;
+            }
+            message += `%0A💰 *Общая стоимость:*  ₽%0A%0A`;
+            if (commentText) {
+                message += `📝 *Пожелания:* %0A`;
+            }
+            message += `%0A_Сообщение сгенерировано автоматически._`;
+
+            // Формируем ссылку wa.me
+            const url = `https://wa.me/?text=`;
+            window.open(url, '_blank');
+        });
+
+    })();
+</script>
+</body>
+</html>
