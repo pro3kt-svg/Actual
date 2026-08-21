@@ -486,7 +486,7 @@
                 totalPrice = sum;
             }
 
-            // Собираем текст сообщения
+            // Собираем текст сообщения с реальными переносами \n
             const dateStr = eventDate.value;
             const timeStr = eventTime.value;
             const format = eventType.value;
@@ -494,32 +494,32 @@
             const phone = clientPhone.value.trim();
             const commentText = comment.value.trim();
 
-            let message = `📋 *Заявка на мероприятие*%0A`;
-            message += `👤 Имя: ${name}%0A`;
-            message += `📞 Телефон: ${phone}%0A`;
-            message += `📅 Дата: ${dateStr}%0A`;
-            message += `⏰ Время начала: ${timeStr}%0A`;
-            message += `🎭 Формат: ${format}%0A%0A`;
-            message += `🛒 *Состав:*%0A`;
+            let message = `📋 *Заявка на мероприятие*\n`;
+            message += `👤 Имя: ${name}\n`;
+            message += `📞 Телефон: ${phone}\n`;
+            message += `📅 Дата: ${dateStr}\n`;
+            message += `⏰ Время начала: ${timeStr}\n`;
+            message += `🎭 Формат: ${format}\n\n`;
+            message += `🛒 *Состав:*\n`;
             if (isPackageTab) {
-                message += `📦 ${servicesList}%0A`;
+                message += `📦 ${servicesList}\n`;
             } else {
-                message += `• ${servicesList}%0A`;
+                message += `• ${servicesList}\n`;
             }
-            message += `%0A💰 *Общая стоимость:* ${totalPrice.toLocaleString()} ₽%0A%0A`;
+            message += `\n💰 *Общая стоимость:* ${totalPrice.toLocaleString()} ₽\n\n`;
             if (commentText) {
-                message += `📝 *Пожелания:* ${commentText}%0A`;
+                message += `📝 *Пожелания:* ${commentText}\n`;
             }
-            message += `%0A_Сообщение сгенерировано автоматически._`;
+            message += `\n_Сообщение сгенерировано автоматически._`;
 
-            // 👇 ИСПРАВЛЕННАЯ ССЫЛКА (работает везде)
-            const url = `https://api.whatsapp.com/send?phone=${PHONE_NUMBER}&text=${encodeURIComponent(message)}`;
+            // Кодируем строку для URL – encodeURIComponent превратит \n в %0A
+            const encodedMessage = encodeURIComponent(message);
+            const url = `https://api.whatsapp.com/send?phone=${PHONE_NUMBER}&text=${encodedMessage}`;
 
-            // Пробуем открыть в новой вкладке
+            // Открываем в новой вкладке
             try {
                 window.open(url, '_blank');
             } catch (err) {
-                // Если блокируется, пробуем открыть в текущей
                 window.location.href = url;
             }
         });
